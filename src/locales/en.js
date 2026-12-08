@@ -46,8 +46,6 @@ export default {
   },
 
   theme: {
-    dark: 'Dark Mode',
-    light: 'Light Mode',
     darkShort: 'Dark',
     lightShort: 'Light',
   },
@@ -164,16 +162,22 @@ export default {
     },
   ],
 
-  // label 末尾的空格是刻意保留的：中文用全角冒号自带间距，英文需要显式空格
+  // 每一项显示成一个标签
   skills: [
-    { label: 'Programming: ', value: 'Python, PyTorch, Java, JavaScript, CSS.' },
+    { label: 'Programming', items: ['Python', 'PyTorch', 'Java', 'JavaScript', 'CSS'] },
     {
-      label: 'Techniques: ',
-      value:
-        'Natural Language Processing, Deep Learning, Machine Learning, Quantum Theory, Web Application Development.',
+      label: 'Techniques',
+      items: [
+        'Natural Language Processing',
+        'Deep Learning',
+        'Machine Learning',
+        'Quantum Theory',
+        'Web Application Development',
+      ],
     },
   ],
 
+  // label 末尾的空格是刻意保留的：中文用全角冒号自带间距，英文需要显式空格
   links: [
     { label: 'Personal Blog: ', text: 'nlply.tech', url: 'https://www.nlply.tech' },
     { label: 'GitHub: ', text: 'github.com/nlply', url: 'https://github.com/nlply' },

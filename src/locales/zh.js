@@ -43,8 +43,6 @@ export default {
   },
 
   theme: {
-    dark: '深色模式',
-    light: '浅色模式',
     darkShort: '深色',
     lightShort: '浅色',
   },
@@ -162,11 +160,8 @@ export default {
   ],
 
   skills: [
-    { label: '编程：', value: 'Python, PyTorch, Java, JavaScript, CSS.' },
-    {
-      label: '技术方向：',
-      value: '自然语言处理、深度学习、机器学习、量子理论、Web 应用开发。',
-    },
+    { label: '编程', items: ['Python', 'PyTorch', 'Java', 'JavaScript', 'CSS'] },
+    { label: '技术方向', items: ['自然语言处理', '深度学习', '机器学习', '量子理论', 'Web 应用开发'] },
   ],
 
   links: [

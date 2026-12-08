@@ -11,10 +11,7 @@
               <p class="affiliation">{{ position.affiliation }}</p>
             </div>
           </div>
-        </div>
 
-        <!-- 通栏：横跨照片和正文两列 -->
-        <div class="profile-meta">
           <nav class="social-row">
             <a class="social-link social-link--email" href="mailto:yangliu.nlp@gmail.com" title="yangliu.nlp [at] gmail.com" aria-label="Email">
               <v-icon name="fa-envelope-square" scale="1.5"/>
@@ -64,15 +61,12 @@
         </section>
         -->
 
+        <!-- Research Interests 暂时隐藏；恢复时去掉这层注释即可，研究地图在 ResearchMap.vue 里
         <section class="section">
           <h2 class="section-title">{{ c.sections.interests }}</h2>
-          <!-- 原来的研究方向列表，换成了下面的研究地图
-          <ul class="research-list">
-            <li v-for="interest in c.interests" :key="interest">{{ interest }}</li>
-          </ul>
-          -->
           <research-map :papers="paperById"/>
         </section>
+        -->
 
         <section class="section">
           <h2 class="section-title">{{ c.sections.awards }}</h2>
@@ -111,11 +105,9 @@
                     <span v-if="paper.tag" class="pub-tag" :class="{ 'pub-tag--best': isBestPaper(paper.tag) }">{{ paper.tag }}</span>
                   </div>
                   <div v-if="(paper.resources && paper.resources.length) || paper.bibtex" class="pub-resources">
-                    <template v-for="(resource, index) in paper.resources" :key="resource.name + index">
-                      <a class="pub-resource" :href="resource.url" target="_blank">{{ formatResourceName(resource.name) }}</a>
-                      <span v-if="index !== paper.resources.length - 1 || paper.bibtex" class="sep">·</span>
-                    </template>
-                    <a v-if="paper.bibtex" class="pub-resource" href="#" @click.prevent="toggleBib(paper.id)">
+                    <a v-for="(resource, index) in paper.resources" :key="resource.name + index"
+                       class="pub-resource" :href="resource.url" target="_blank">{{ formatResourceName(resource.name) }}</a>
+                    <a v-if="paper.bibtex" class="pub-resource" :class="{ 'is-open': openBibs[paper.id] }" href="#" @click.prevent="toggleBib(paper.id)">
                       {{ openBibs[paper.id] ? c.pubUI.hideBibtex : c.pubUI.bibtex }}
                     </a>
                   </div>
@@ -152,45 +144,48 @@
 
         <section class="section">
           <h2 class="section-title">{{ c.sections.experience }}</h2>
-          <ul class="plain-list exp-list">
-            <li v-for="exp in c.experience" :key="exp.date">
+          <ol class="plain-list exp-list">
+            <li v-for="exp in c.experience" :key="exp.date" class="exp-item">
               <span class="exp-date">{{ exp.date }}</span>
-              <span class="exp-body">
-                <span class="exp-role">{{ exp.role }}</span>
-                <span class="exp-desc"> — {{ exp.desc }}</span>
-              </span>
+              <span class="exp-role">{{ exp.role }}</span>
+              <span class="exp-desc">{{ exp.desc }}</span>
             </li>
-          </ul>
+          </ol>
         </section>
 
         <section class="section">
           <h2 class="section-title">{{ c.sections.skills }}</h2>
-          <ul class="plain-list skill-list">
-            <li v-for="skill in c.skills" :key="skill.label">
-              <strong>{{ skill.label }}</strong>{{ skill.value }}
-            </li>
-          </ul>
+          <div v-for="skill in c.skills" :key="skill.label" class="skill-row">
+            <span class="skill-label">{{ skill.label }}</span>
+            <ul class="plain-list chip-list">
+              <li v-for="item in skill.items" :key="item" class="chip">{{ item }}</li>
+            </ul>
+          </div>
         </section>
 
-        <section class="section">
-          <h2 class="section-title">{{ c.sections.links }}</h2>
-          <ul class="plain-list link-list">
-            <li v-for="link in c.links" :key="link.url">
-              {{ link.label }}<a class="text-link" :href="link.url" target="_blank">{{ link.text }}</a>
-            </li>
-          </ul>
-        </section>
+        <!-- 链接和审稿都比较短，宽屏时并排两栏 -->
+        <div class="section-pair">
+          <section class="section">
+            <h2 class="section-title">{{ c.sections.links }}</h2>
+            <ul class="plain-list link-list">
+              <li v-for="link in c.links" :key="link.url">
+                <span class="link-label">{{ link.label }}</span><a class="text-link" :href="link.url" target="_blank">{{ link.text }}</a>
+              </li>
+            </ul>
+          </section>
 
-        <section class="section">
-          <h2 class="section-title">{{ c.sections.reviewing }}</h2>
-          <h3 class="section-subtitle">{{ c.reviewCategories.conference }}</h3>
-          <p class="reviewer-line">ARR · AAAI · NeurIPS · ICLR · NLPCC</p>
-          <h3 class="section-subtitle">{{ c.reviewCategories.workshop }}</h3>
-          <ul class="plain-list reviewer-list">
-            <li>LASS @ CIKM 2026</li>
-            <li>PlurVA-LLM @ AACL-IJCNLP 2026</li>
-          </ul>
-        </section>
+          <section class="section">
+            <h2 class="section-title">{{ c.sections.reviewing }}</h2>
+            <h3 class="section-subtitle">{{ c.reviewCategories.conference }}</h3>
+            <ul class="plain-list chip-list">
+              <li v-for="venue in REVIEW_CONFERENCES" :key="venue" class="chip">{{ venue }}</li>
+            </ul>
+            <h3 class="section-subtitle">{{ c.reviewCategories.workshop }}</h3>
+            <ul class="plain-list reviewer-list">
+              <li v-for="workshop in REVIEW_WORKSHOPS" :key="workshop">{{ workshop }}</li>
+            </ul>
+          </section>
+        </div>
 
         <section class="section">
           <h2 class="section-title">{{ c.sections.resources }}</h2>
@@ -660,8 +655,13 @@ export default defineComponent({
     const isBestPaper = (tag) => {
       return typeof tag === 'string' && tag.toLowerCase().includes('best paper')
     }
+    // 审稿服务：会议显示成标签，研讨会单列
+    const REVIEW_CONFERENCES = ['ARR', 'AAAI', 'NeurIPS', 'ICML', 'ICLR', 'NLPCC']
+    const REVIEW_WORKSHOPS = ['LASS @ CIKM 2026', 'PlurVA-LLM @ AACL-IJCNLP 2026']
     return {
       c,
+      REVIEW_CONFERENCES,
+      REVIEW_WORKSHOPS,
       posts,
       publications,
       publicationCategories,
@@ -705,24 +705,18 @@ export default defineComponent({
 
 .profile-header {
   display: grid;
-  grid-template-columns: 200px 1fr;
-  column-gap: 32px;
-  row-gap: 18px;
+  grid-template-columns: 190px 1fr;
+  column-gap: 40px;
   align-items: center;
-  margin-bottom: 36px;
-}
-
-/* 邮箱和社交链接横跨两列，落在照片和正文下方 */
-.profile-meta {
-  grid-column: 1 / -1;
-  text-align: center;
+  margin-bottom: 40px;
 }
 
 .avatar {
-  width: 200px;
-  height: 200px;
+  width: 190px;
+  height: 190px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 14px;
+  box-shadow: var(--avatar-shadow);
   display: block;
 }
 
@@ -731,37 +725,38 @@ export default defineComponent({
 }
 
 .name {
-  font-size: 30px;
-  font-weight: 600;
-  margin: 0 0 6px;
-  letter-spacing: 0.2px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  letter-spacing: -0.01em;
   color: var(--fg-strong);
 }
 
-.positions {
-  margin-bottom: 0;
-}
-
 .position + .position {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .role {
-  margin: 0 0 4px;
-  color: var(--fg);
-  font-size: 17px;
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.45;
 }
 
 .affiliation {
   margin: 0;
   color: var(--fg-muted);
-  font-size: 15px;
+  font-size: 14.5px;
+  line-height: 1.45;
 }
 
 .social-row {
   display: flex;
-  justify-content: center;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
 }
 
 /* 图标默认用 currentColor 填充，这里给每个链接设品牌色 */
@@ -784,28 +779,22 @@ export default defineComponent({
 .social-link--x { color: var(--fg-strong); }
 .social-link--linkedin { color: #0077b5; }
 
-.sep {
-  color: var(--sep);
-  margin: 0 6px;
-  user-select: none;
-}
-
 /* ---------- Bio ---------- */
 
 .bio {
-  margin: 0 0 12px;
-  text-align: justify;
-  hyphens: auto;
+  margin: 0;
+  line-height: 1.75;
   color: var(--fg);
 }
 
 /* ---------- Collaboration call-out ---------- */
 
 .collab-note {
-  margin: 16px 0 0;
-  padding: 12px 16px;
-  border-left: 3px solid var(--link);
-  border-radius: 0 4px 4px 0;
+  margin: 20px 0 0;
+  padding: 14px 18px;
+  border: 1px solid var(--collab-border);
+  border-left: 4px solid var(--link);
+  border-radius: 10px;
   background: var(--collab-bg);
   color: var(--fg);
 }
@@ -832,30 +821,50 @@ export default defineComponent({
 /* ---------- Sections ---------- */
 
 .section {
-  margin-top: 32px;
+  margin-top: 48px;
 }
 
+/* 标题：左边一小条强调色，右边一条细线延伸到行尾 */
 .section-title {
-  font-size: 20px;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
   color: var(--fg-strong);
-  margin: 0 0 14px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-  letter-spacing: 0.3px;
+  margin: 0 0 18px;
+  letter-spacing: -0.005em;
 }
 
+.section-title::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 1em;
+  border-radius: 2px;
+  background: var(--link);
+}
+
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  margin-left: 6px;
+  background: var(--border);
+}
+
+/* 小标题保留原来的大小写（arXiv 不能变成 ARXIV） */
 .section-subtitle {
-  font-size: 17px;
-  font-weight: 600;
-  font-style: italic;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--fg-muted);
-  margin: 24px 0 4px;
-  letter-spacing: 0.2px;
+  margin: 28px 0 10px;
 }
 
 .section-subtitle:first-of-type {
-  margin-top: 8px;
+  margin-top: 0;
 }
 
 .plain-list {
@@ -911,21 +920,38 @@ export default defineComponent({
 /* ---------- Awards ---------- */
 
 .award-list li {
-  padding: 3px 0;
+  position: relative;
+  padding: 4px 0 4px 20px;
+}
+
+.award-list li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  /* 对准第一行文字的中线：上内边距 + 半个行高 - 半个圆点 */
+  top: calc(4px + 0.825em - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tag-best-icon);
 }
 
 /* ---------- Publications ---------- */
 
 .pub-group {
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .pub-year {
-  font-size: 15px;
-  font-weight: 600;
+  display: inline-block;
+  margin: 14px 0 4px;
+  padding: 1px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--fg-muted);
-  margin: 18px 0 10px;
-  letter-spacing: 0.5px;
+  background: var(--chip-bg);
+  border-radius: 999px;
 }
 
 .pub-list {
@@ -934,22 +960,25 @@ export default defineComponent({
   margin: 0;
 }
 
+/* 每篇论文是一块，鼠标移上去整块浅浅地亮起来；负外边距让底色比文字宽一圈，但内容仍和标题对齐 */
 .pub-item {
   display: grid;
-  grid-template-columns: 130px 1fr;
-  gap: 18px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border-soft);
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
+  margin: 0 -14px;
+  padding: 14px;
+  border-radius: 12px;
+  transition: background-color 0.15s;
 }
 
-.pub-item:last-child {
-  border-bottom: none;
+.pub-item:hover {
+  background: var(--bg-hover);
 }
 
 .pub-thumb {
-  width: 130px;
-  height: 90px;
-  border-radius: 4px;
+  width: 150px;
+  height: 100px;
+  border-radius: 8px;
   background-color: var(--bg-thumb);
   background-image: var(--paper-thumb-png, none), var(--paper-thumb-jpg, none);
   background-size: cover, cover;
@@ -964,16 +993,17 @@ export default defineComponent({
 
 .pub-title {
   display: block;
-  color: var(--link);
-  font-size: 16px;
-  font-weight: 600;
+  color: var(--fg-strong);
+  font-size: 16.5px;
+  font-weight: 650;
   text-decoration: none;
   line-height: 1.4;
   margin-bottom: 4px;
+  transition: color 0.15s;
 }
 
 .pub-title:hover {
-  text-decoration: underline;
+  color: var(--link);
 }
 
 .pub-title--plain {
@@ -1011,13 +1041,13 @@ export default defineComponent({
 .pub-tag {
   display: inline-block;
   margin-left: 8px;
-  padding: 0 7px;
+  padding: 0 9px;
   font-size: 12px;
   font-weight: 600;
   color: var(--tag-fg);
   background: var(--tag-bg);
   border: 1px solid var(--tag-border);
-  border-radius: 3px;
+  border-radius: 999px;
   letter-spacing: 0.2px;
   vertical-align: 1px;
 }
@@ -1033,30 +1063,43 @@ export default defineComponent({
   color: var(--tag-best-icon);
 }
 
+/* code / supp / BibTex 做成小胶囊按钮 */
 .pub-resources {
-  font-size: 14px;
-  color: var(--fg-muted);
-  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .pub-resource {
+  padding: 1px 11px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.6;
   color: var(--link);
   text-decoration: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
   cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
 }
 
-.pub-resource:hover {
-  text-decoration: underline;
+.pub-resource:hover,
+.pub-resource:focus-visible,
+.pub-resource.is-open {
+  border-color: var(--link);
+  background: var(--link-soft);
 }
 
 .pub-bibtex {
   position: relative;
-  margin-top: 8px;
+  margin-top: 10px;
   padding: 10px 12px;
   padding-right: 64px;
   background: var(--bg-thumb);
   border: 1px solid var(--border-soft);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
 .pub-bibtex-text {
@@ -1070,25 +1113,28 @@ export default defineComponent({
 }
 
 .pub-toggle {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 14px;
-  padding: 4px 14px;
+  width: fit-content;
+  margin: 18px auto 0;
+  padding: 6px 18px;
   font-family: inherit;
   font-size: 14px;
+  font-weight: 500;
   line-height: 1.5;
   color: var(--link);
-  background: transparent;
+  background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 999px;
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, background-color 0.15s;
 }
 
 .pub-toggle:hover,
 .pub-toggle:focus-visible {
   border-color: var(--link);
+  background: var(--link-soft);
 }
 
 .pub-toggle-icon {
@@ -1155,42 +1201,127 @@ export default defineComponent({
 
 /* ---------- Experience ---------- */
 
-.exp-list li {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 14px;
-  padding: 4px 0;
-  align-items: baseline;
+/* 时间线：竖线串起圆点，最新的一段是实心点 */
+.exp-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-left: 6px;
+  padding: 0 0 22px 26px;
+  border-left: 2px solid var(--border);
+}
+
+.exp-item:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+.exp-item::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--link);
+  background: var(--bg);
+}
+
+.exp-item:first-child::before {
+  background: var(--link);
 }
 
 .exp-date {
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--fg-muted);
-  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
 .exp-role {
   font-weight: 600;
   color: var(--fg-strong);
+  line-height: 1.5;
 }
 
 .exp-desc {
-  color: var(--fg);
+  color: var(--fg-muted);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
-/* ---------- Skills / Links / Resources ---------- */
+/* ---------- Skills / Links / Reviewing / Resources ---------- */
 
-.skill-list li,
+.skill-row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.skill-row + .skill-row {
+  margin-top: 12px;
+}
+
+.skill-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 2px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fg);
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  border-radius: 999px;
+}
+
+/* 链接和审稿并排两栏，窄屏改回一栏；链接内容短，右边审稿多分一点宽度，让会议标签排成一行 */
+.section-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  column-gap: 40px;
+}
+
 .link-list li,
-.resource-list li,
 .reviewer-list li {
   padding: 3px 0;
 }
 
-.reviewer-line,
+.link-label {
+  color: var(--fg-muted);
+}
+
 .reviewer-list {
-  margin: 0;
   color: var(--fg);
+}
+
+/* 常用资源排成多列，链接后带一个小箭头表示外链 */
+.resource-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 4px 24px;
+}
+
+.resource-list li {
+  padding: 3px 0;
+}
+
+.resource-list .text-link::after {
+  content: ' ↗';
+  font-size: 0.85em;
+  color: var(--fg-faint);
 }
 
 .text-link {
@@ -1219,13 +1350,14 @@ export default defineComponent({
   .profile-header {
     grid-template-columns: 1fr;
     text-align: center;
-    row-gap: 18px;
+    row-gap: 20px;
     justify-items: center;
+    margin-bottom: 32px;
   }
 
   .avatar {
-    width: 160px;
-    height: 160px;
+    width: 150px;
+    height: 150px;
   }
 
   .identity {
@@ -1233,17 +1365,31 @@ export default defineComponent({
   }
 
   .name {
-    font-size: 26px;
+    font-size: 28px;
+  }
+
+  .social-row {
+    justify-content: center;
+  }
+
+  .section {
+    margin-top: 40px;
+  }
+
+  .section-title {
+    font-size: 19px;
   }
 
   .pub-item {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 12px;
+    margin: 0 -10px;
+    padding: 12px 10px;
   }
 
   .pub-thumb {
     width: 100%;
-    height: 140px;
+    height: 150px;
   }
 
   .news-list .news-item,
@@ -1252,13 +1398,13 @@ export default defineComponent({
     gap: 2px;
   }
 
-  .exp-list li {
+  .skill-row {
     grid-template-columns: 1fr;
-    gap: 2px;
+    gap: 8px;
   }
 
-  .section-title {
-    font-size: 18px;
+  .section-pair {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

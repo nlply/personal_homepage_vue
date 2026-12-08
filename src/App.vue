@@ -10,8 +10,7 @@
               {{ item.label }}
             </n-radio-button>
           </n-radio-group>
-          <span>{{ dark ? c.theme.dark : c.theme.light }}</span>
-          <!-- 直接用 v-model 绑到 ref(boolean)，可切换回去 -->
+          <!-- 直接用 v-model 绑到 ref(boolean)，可切换回去；开关上已经写着深色/浅色，旁边不再重复 -->
           <n-switch v-model:value="dark">
             <template #checked>{{ c.theme.darkShort }}</template>
             <template #unchecked>{{ c.theme.lightShort }}</template>

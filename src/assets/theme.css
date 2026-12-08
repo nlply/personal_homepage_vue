@@ -20,6 +20,12 @@
   --tag-best-icon: #c0922a;
   --sep: #b9b9b9;
   --collab-bg: #f2f7fd;
+  --collab-border: #d6e6f8;
+  --bg-hover: #f5f8fc;
+  --chip-bg: #f2f4f7;
+  --chip-border: #e2e6eb;
+  --link-soft: #e8f1fc;
+  --avatar-shadow: 0 6px 20px rgba(20, 40, 80, 0.12);
   --brand-github: #6f42c1;
   /* 研究地图各阶段的颜色 */
   --rm-data: #8b5cf6;
@@ -62,6 +68,12 @@ html[data-theme="dark"] .site-page {
   --tag-best-icon: #f0c862;
   --sep: #4a4a52;
   --collab-bg: #16202e;
+  --collab-border: #22344b;
+  --bg-hover: #17171d;
+  --chip-bg: #1c1c22;
+  --chip-border: #2c2c34;
+  --link-soft: #182a40;
+  --avatar-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   --brand-github: #a371f7;
   --rm-data: #a78bfa;
   --rm-training: #f0a050;
